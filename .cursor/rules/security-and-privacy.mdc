@@ -1,0 +1,38 @@
+---
+description: Secrets, LLM data minimization, authz, logging redaction
+globs: services/**/*.{py,ts},apps/web/**/*.{ts,tsx},packages/config/**/*,infra/**/*,**/.env*,**/auth*/**
+alwaysApply: false
+---
+
+# Security and privacy
+
+Primary manual: [AGENTS.md](../../AGENTS.md). Details: [docs/security.md](../../docs/security.md).
+
+## Secrets
+
+- Secrets only from environment variables or approved secret stores (rule 11).
+- Never commit credentials, API keys, or `.env` files with secrets.
+- Use `.env.example` with placeholders only.
+
+## LLM and uploaded data
+
+- Uploaded data must **not** be sent to an LLM by default (rule 12).
+- LLMs may receive only minimized, aggregated, and explicitly permitted information (rule 13).
+- Separate prompts/tools for parsing, evidence summary, hypothesis generation, criticism, and reporting; do not blur with numerical analysis.
+
+## Adapters and failure modes
+
+- Typed adapters for all external services; mocks are for tests/dev only (rules 9–10).
+- Never silently substitute mock data when a production integration fails (rule 19).
+- Redact secrets and raw datasets from logs and audit metadata.
+
+## Authorization and tenancy
+
+- Enforce organization isolation server-side.
+- Use explicit authorization policies; do not scatter ad-hoc role checks.
+- Audit events: actor, organization, action, target type/ID, timestamp, request ID, safe metadata — no secrets or raw uploads.
+
+## Datasets
+
+- Do not commit large biological datasets (rule 20).
+- Use small synthetic fixtures only (rule 21).

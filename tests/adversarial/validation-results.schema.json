@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://human-safety-simulator.local/schemas/adversarial-validation-results.json",
+  "title": "AdversarialValidationResults",
+  "type": "object",
+  "required": ["schema_version", "generated_at", "suite", "summary", "results"],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0.0" },
+    "generated_at": { "type": "string", "format": "date-time" },
+    "suite": { "type": "string", "enum": ["ci_safe", "full"] },
+    "summary": {
+      "type": "object",
+      "required": ["total", "passed", "failed", "skipped"],
+      "properties": {
+        "total": { "type": "integer", "minimum": 0 },
+        "passed": { "type": "integer", "minimum": 0 },
+        "failed": { "type": "integer", "minimum": 0 },
+        "skipped": { "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "status",
+          "failure_simulated",
+          "expected_behavior",
+          "warning_or_abstention",
+          "pass_criteria",
+          "residual_risk",
+          "ci_safe"
+        ],
+        "properties": {
+          "id": { "type": "integer", "minimum": 1, "maximum": 30 },
+          "title": { "type": "string" },
+          "status": { "type": "string", "enum": ["pass", "fail", "skip"] },
+          "detail": { "type": "string" },
+          "failure_simulated": { "type": "string" },
+          "expected_behavior": { "type": "string" },
+          "warning_or_abstention": { "type": "string" },
+          "pass_criteria": { "type": "string" },
+          "residual_risk": { "type": "string" },
+          "ci_safe": { "type": "boolean" }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

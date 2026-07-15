@@ -1,0 +1,110 @@
+[
+  {
+    "sample_id": "obs_ctrl_1",
+    "group": "control",
+    "evidence_kind": "observed",
+    "batch": "obs"
+  },
+  {
+    "sample_id": "obs_ctrl_2",
+    "group": "control",
+    "evidence_kind": "observed",
+    "batch": "obs"
+  },
+  {
+    "sample_id": "obs_ctrl_3",
+    "group": "control",
+    "evidence_kind": "observed",
+    "batch": "obs"
+  },
+  {
+    "sample_id": "obs_tx_1",
+    "group": "treated",
+    "evidence_kind": "observed",
+    "batch": "obs"
+  },
+  {
+    "sample_id": "obs_tx_2",
+    "group": "treated",
+    "evidence_kind": "observed",
+    "batch": "obs"
+  },
+  {
+    "sample_id": "obs_tx_3",
+    "group": "treated",
+    "evidence_kind": "observed",
+    "batch": "obs"
+  },
+  {
+    "sample_id": "gen_ctrl_1",
+    "group": "control",
+    "evidence_kind": "generated",
+    "batch": "gen"
+  },
+  {
+    "sample_id": "gen_ctrl_2",
+    "group": "control",
+    "evidence_kind": "generated",
+    "batch": "gen"
+  },
+  {
+    "sample_id": "gen_ctrl_3",
+    "group": "control",
+    "evidence_kind": "generated",
+    "batch": "gen"
+  },
+  {
+    "sample_id": "gen_tx_1uM_6h",
+    "group": "treated",
+    "evidence_kind": "generated",
+    "batch": "gen"
+  },
+  {
+    "sample_id": "gen_tx_1uM_24h",
+    "group": "treated",
+    "evidence_kind": "generated",
+    "batch": "gen"
+  },
+  {
+    "sample_id": "gen_tx_1uM_48h",
+    "group": "treated",
+    "evidence_kind": "generated",
+    "batch": "gen"
+  },
+  {
+    "sample_id": "gen_tx_3uM_6h",
+    "group": "treated",
+    "evidence_kind": "generated",
+    "batch": "gen"
+  },
+  {
+    "sample_id": "gen_tx_3uM_24h",
+    "group": "treated",
+    "evidence_kind": "generated",
+    "batch": "gen"
+  },
+  {
+    "sample_id": "gen_tx_3uM_48h",
+    "group": "treated",
+    "evidence_kind": "generated",
+    "batch": "gen"
+  },
+  {
+    "sample_id": "gen_tx_10uM_6h",
+    "group": "treated",
+    "evidence_kind": "generated",
+    "batch": "gen"
+  },
+  {
+    "sample_id": "gen_tx_10uM_24h",
+    "group": "treated",
+    "evidence_kind": "generated",
+    "batch": "gen"
+  },
+  {
+    "sample_id": "gen_tx_10uM_48h",
+    "group": "treated",
+    "evidence_kind": "generated",
+    "batch": "gen"
+  }
+]

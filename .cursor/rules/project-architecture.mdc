@@ -1,0 +1,40 @@
+---
+description: Monorepo layout, adapters, async jobs, feature completeness
+alwaysApply: true
+---
+
+# Project architecture
+
+Primary manual: [AGENTS.md](../../AGENTS.md). Details: [docs/architecture.md](../../docs/architecture.md).
+
+## Layout
+
+Respect the monorepo targets: `apps/web`, `services/api`, `services/worker`, `packages/contracts`, `packages/ui`, `packages/config`, `scientific`, `infra`, `docs`, `tests`.
+
+Do not invent alternate top-level app or service trees without updating architecture docs and the decision log.
+
+## External integrations
+
+- Access every external service only through **typed adapters** (rule 9).
+- Each adapter must ship with: mock, schema validation, timeouts, safe retries, redacted logging, and contract tests (rule 10).
+- Secrets only from environment variables or approved secret stores (rule 11).
+- On production integration failure, surface the error — **never** silently substitute mock data (rule 19).
+
+## Workloads
+
+- Expensive analyses run asynchronously via the worker abstraction (rule 22).
+- Prefer the PostgreSQL-backed job interface; do not add Redis or Temporal unless justified in the decision log.
+- Object storage goes through filesystem (dev) or S3-compatible (prod) adapters with content hashes and immutable artifacts.
+
+## Shared contracts
+
+- Cross-boundary schemas live in `packages/contracts`.
+- Frontend and backend consume the same validated shapes; do not duplicate ad-hoc API types.
+
+## Feature completeness
+
+No application feature is complete without loading, empty, and error states; authorization; tests; and documentation (rule 23).
+
+## Scope discipline
+
+Do not change product scope to make implementation easier (rule 27). Follow the current phase in [docs/implementation-plan.md](../../docs/implementation-plan.md).

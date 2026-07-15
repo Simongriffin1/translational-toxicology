@@ -1,0 +1,45 @@
+# Secrets and local env
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Dependencies and build
+node_modules/
+.venv/
+dist/
+build/
+*.egg-info/
+.eggs/
+apps/web/.next/
+apps/web/out/
+
+# Caches and tooling
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.turbo/
+.coverage
+htmlcov/
+*.py[cod]
+__pycache__/
+.DS_Store
+
+# Runtime data
+.data/
+.cache/
+*.db
+*.sqlite3
+ci.db
+
+# IDE
+.idea/
+.vscode/
+!.vscode/extensions.json
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS
+Thumbs.db

@@ -1,0 +1,31 @@
+---
+description: Pre-edit inspection, phase scope, completion gates, no unsolicited commits
+alwaysApply: true
+---
+
+# Agent workflow
+
+Primary manual: [AGENTS.md](../../AGENTS.md). Plan: [docs/implementation-plan.md](../../docs/implementation-plan.md). Progress: [docs/progress.md](../../docs/progress.md).
+
+## Before editing
+
+1. Inspect relevant files.
+2. Inspect recent Git history for that area.
+3. Identify applicable rules (architecture, scientific, security, testing).
+4. Write or update the implementation plan / progress notes (rule 24).
+
+## During work
+
+- Stay within the current phase scope; do not expand product scope for convenience (rule 27).
+- Record unresolved scientific or product questions instead of guessing (rule 28).
+- Prefer simple transparent baselines; complex models need baseline outperformance (rules 29–30).
+- Link to docs rather than inventing parallel policy text.
+
+## Commits
+
+- Do **not** commit unless the user explicitly asks (rule 26).
+- Never force-push protected branches or skip hooks unless the user explicitly requests it.
+
+## Before declaring completion
+
+Format → lint → type-check → test → build → inspect diff → update docs (rule 25). Report commands and results when asked.

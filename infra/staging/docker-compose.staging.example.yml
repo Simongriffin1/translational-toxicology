@@ -1,0 +1,40 @@
+# Example staging-like compose — managed cloud preferred for real staging.
+# Requires Docker Engine (not Docker Desktop on thin-client Macs).
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: hss
+      POSTGRES_PASSWORD: hss
+      POSTGRES_DB: hss
+    ports:
+      - "5432:5432"
+  api:
+    build:
+      context: ../..
+      dockerfile: infra/staging/Dockerfile.api.example
+    environment:
+      APP_ENV: staging
+      DATABASE_URL: postgresql+psycopg://hss:hss@postgres:5432/hss
+      DEV_AUTH_ENABLED: "false"
+      STORAGE_BACKEND: filesystem
+      STORAGE_LOCAL_PATH: /data/storage
+      TRANSCRIPTOMIC_INLINE_EXECUTE: "false"
+    ports:
+      - "8000:8000"
+    depends_on:
+      - postgres
+  worker:
+    build:
+      context: ../..
+      dockerfile: infra/staging/Dockerfile.api.example
+    command: ["python", "-m", "hss_worker.main", "--once"]
+    environment:
+      APP_ENV: staging
+      DATABASE_URL: postgresql+psycopg://hss:hss@postgres:5432/hss
+      DEV_AUTH_ENABLED: "false"
+      TRANSCRIPTOMIC_INLINE_EXECUTE: "false"
+    depends_on:
+      - postgres
+      - api

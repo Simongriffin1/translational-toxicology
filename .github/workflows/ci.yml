@@ -1,0 +1,170 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PATH: /home/runner/.local/bin:/usr/local/bin:/usr/bin:/bin
+  APP_ENV: test
+  LOG_LEVEL: WARNING
+  DATABASE_URL: sqlite+pysqlite:///./ci.db
+  DEV_AUTH_ENABLED: "true"
+  DEV_AUTH_DEFAULT_USER_EMAIL: scientist@example.com
+  WEB_ORIGIN: http://localhost:3000
+  APP_VERSION: 0.1.0
+  GIT_SHA: ${{ github.sha }}
+
+jobs:
+  format-lint:
+    name: Format / lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install uv
+        run: curl -LsSf https://astral.sh/uv/install.sh | sh
+      - name: Install JS deps
+        run: npm ci
+      - name: Install Python deps
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          uv sync --all-packages --group dev
+      - name: Prettier check
+        run: npx prettier --check "**/*.{ts,tsx,js,json,md,yml,yaml}" --ignore-path .gitignore
+      - name: ESLint (workspaces)
+        run: npm run lint
+      - name: Ruff format check
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          uv run ruff format --check services/api/src services/api/tests services/worker/src services/worker/tests scientific/src scientific/tests
+      - name: Ruff lint
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          uv run ruff check services/api/src services/api/tests services/worker/src services/worker/tests scientific/src scientific/tests
+
+  fe-typecheck:
+    name: Frontend typecheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+
+  be-typecheck:
+    name: Backend typecheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install uv
+        run: curl -LsSf https://astral.sh/uv/install.sh | sh
+      - name: Sync and mypy
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          uv sync --all-packages --group dev
+          uv run mypy services/api/src/hss_api services/worker/src/hss_worker scientific/src/hss_scientific
+
+  unit-tests:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install uv
+        run: curl -LsSf https://astral.sh/uv/install.sh | sh
+      - run: npm ci
+      - name: Python tests
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          uv sync --all-packages --group dev
+          uv run pytest scientific/tests services/api/tests services/worker/tests tests/adversarial/test_ci_safe.py -q
+      - name: Adversarial CI-safe artifact
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          uv run python -m tests.adversarial.generate_results --suite ci_safe \
+            --out tests/adversarial/artifacts/validation-results.json
+      - name: Upload adversarial artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: adversarial-validation-results
+          path: tests/adversarial/artifacts/validation-results.json
+      - name: JS package tests
+        run: npm run test
+
+  builds:
+    name: Builds
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install uv
+        run: curl -LsSf https://astral.sh/uv/install.sh | sh
+      - run: npm ci
+      - name: Next.js build
+        run: npm run build --workspace=web
+        env:
+          NEXT_PUBLIC_API_BASE_URL: http://localhost:8000
+      - name: Python package builds
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          uv sync --all-packages --group dev
+          uv build --package hss-api
+          uv build --package hss-worker
+          uv build --package hss-scientific
+
+  secret-scanning:
+    name: Secret scanning
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  dependency-scanning:
+    name: Dependency scanning
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install uv
+        run: curl -LsSf https://astral.sh/uv/install.sh | sh
+      - run: npm ci
+      - name: npm audit
+        # Surfaces known advisories; continue-on-error so CI remains usable while
+        # Next.js patches are coordinated (see job logs for findings).
+        continue-on-error: true
+        run: npm audit --omit=dev --audit-level=high
+      - name: pip-audit via uv
+        continue-on-error: true
+        env:
+          PIP_AUDIT_CACHE_DIR: ${{ github.workspace }}/.cache/pip-audit
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          mkdir -p "$PIP_AUDIT_CACHE_DIR"
+          uv sync --all-packages --group dev
+          uv run pip-audit --cache-dir "$PIP_AUDIT_CACHE_DIR"

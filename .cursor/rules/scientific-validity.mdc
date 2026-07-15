@@ -1,0 +1,41 @@
+---
+description: Scientific claim boundaries, provenance, observed vs generated data
+globs: scientific/**/*.{py,md},services/**/*.{py,md},apps/web/**/*.{ts,tsx,md},docs/scientific*.md,docs/data-provenance.md,docs/validation*.md,docs/model-governance.md
+alwaysApply: false
+---
+
+# Scientific validity
+
+Primary manual: [AGENTS.md](../../AGENTS.md). Methods: [docs/scientific-methods.md](../../docs/scientific-methods.md). Provenance: [docs/data-provenance.md](../../docs/data-provenance.md).
+
+## Claim boundaries
+
+- Never present **generated** data as **observed** data (rule 1).
+- Never present pathway enrichment as proof of toxicity (rule 2).
+- Never describe a prioritization score as a clinical toxicity probability (rule 3).
+- Outputs are molecular hypotheses, prioritization scores, or model-estimated responses requiring experimental validation.
+- Do not declare compounds safe/unsafe or replace toxicologist judgment.
+
+## Computation ownership
+
+- **Never** let an LLM calculate scientific statistics (rule 4).
+- Prefer simple, transparent statistical baselines; a complex model must outperform appropriate baselines before use in recommendations (rules 29–30).
+- Record unresolved scientific questions; do not guess (rule 28).
+
+## Provenance and immutability
+
+- Every scientific output records provenance (rule 6).
+- Every model result records: model name, version, prompt/request version, input hashes, timestamp, seed if relevant, processing steps, uncertainty status (rule 7).
+- Completed results are immutable; reruns create new versions (rule 8).
+
+## User-facing scientific results
+
+Each result must expose: source, method, caveat, observed/generated/inferred label, and a downloadable supporting table (rule 15).
+
+## New scientific behavior
+
+Requires method documentation, unit tests, a deterministic fixture, a golden test, and stated limitations (rule 14). Validation ladder: [docs/validation-plan.md](../../docs/validation-plan.md).
+
+## Citations and claims
+
+Never invent citations, datasets, biological claims, or API schemas (rule 5).

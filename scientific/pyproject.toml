@@ -1,0 +1,45 @@
+[project]
+name = "hss-scientific"
+version = "0.1.0"
+description = "Scientific analysis package for Human Safety Simulator"
+requires-python = ">=3.12"
+dependencies = [
+  "numpy>=2.2.0",
+  "pandas>=2.2.0",
+  "scipy>=1.14.0",
+  "statsmodels>=0.14.0",
+  "scikit-learn>=1.5.0",
+  "pydantic>=2.10.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0.0",
+  "mypy>=1.13.0",
+  "ruff>=0.8.0",
+  "pandas-stubs>=2.2.0",
+]
+synthesize = [
+    "pysynthbio>=4.0.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/hss_scientific"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+packages = ["hss_scientific"]
+mypy_path = "src"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"

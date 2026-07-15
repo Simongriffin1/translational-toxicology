@@ -1,0 +1,42 @@
+name: Adversarial heavy
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Weekly optional heavier pass (UTC)
+    - cron: "0 6 * * 1"
+
+concurrency:
+  group: adversarial-heavy-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PATH: /home/runner/.local/bin:/usr/local/bin:/usr/bin:/bin
+  APP_ENV: test
+  LOG_LEVEL: WARNING
+  DATABASE_URL: sqlite+pysqlite:///./ci.db
+  DEV_AUTH_ENABLED: "true"
+  DEV_AUTH_DEFAULT_USER_EMAIL: scientist@example.com
+  WEB_ORIGIN: http://localhost:3000
+  APP_VERSION: 0.1.0
+  GIT_SHA: ${{ github.sha }}
+
+jobs:
+  adversarial-heavy:
+    name: Adversarial heavy suite
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install uv
+        run: curl -LsSf https://astral.sh/uv/install.sh | sh
+      - name: Sync and run
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          uv sync --all-packages --group dev
+          uv run pytest tests/adversarial -q
+          uv run python -m tests.adversarial.generate_results --suite full \
+            --out tests/adversarial/artifacts/validation-results-full.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: adversarial-validation-results-full
+          path: tests/adversarial/artifacts/validation-results-full.json

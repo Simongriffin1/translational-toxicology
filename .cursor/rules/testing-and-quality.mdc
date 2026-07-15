@@ -1,0 +1,35 @@
+---
+description: Strict typing, tests, fixtures, golden tests, quality gates
+globs: **/*.{ts,tsx,py},**/tests/**/*,**/test_*/**/*,**/*_test.py,**/*.spec.ts
+alwaysApply: false
+---
+
+# Testing and quality
+
+Primary manual: [AGENTS.md](../../AGENTS.md). Strategy: [docs/testing-strategy.md](../../docs/testing-strategy.md).
+
+## Language strictness
+
+- Strict TypeScript; avoid `any` (rules 16, 18).
+- Strict Python type checking; avoid broad exception swallowing and silent fallbacks (rules 17–18).
+
+## Required evidence for scientific changes
+
+New scientific behavior needs: method docs, unit tests, deterministic fixture, golden test, stated limitations (rule 14).
+
+## Adapters
+
+Every external adapter needs contract tests plus mock, schema validation, timeout, and safe retry coverage (rule 10).
+
+## Fixtures and data
+
+- Small synthetic fixtures only; never commit large biological datasets (rules 20–21).
+- Do not download large datasets during setup or CI.
+
+## Feature gates
+
+Features require loading/empty/error UI states where applicable, authorization coverage, tests, and docs (rule 23).
+
+## Completion checklist
+
+Before declaring done: format, lint, type-check, test, build, inspect the diff, update documentation (rule 25). Prefer `make` targets when available.

@@ -1,0 +1,255 @@
+{
+  "marker": "FICTIONAL_DEMO_LIVER_v1",
+  "claim_boundary": "FICTIONAL DEMO ONLY. Research-use molecular hypotheses \u2014 not a clinical safety verdict. Generated samples are labeled generated.",
+  "bulk_rna": {
+    "design": "side_by_side",
+    "n_genes": 28,
+    "n_samples": 18,
+    "de_gene_count": 56,
+    "arms": [
+      "observed",
+      "generated"
+    ]
+  },
+  "pathway": {
+    "method": "ora",
+    "caveat": "Pathway enrichment is hypothesis support, not proof of toxicity.",
+    "n_results": 3
+  },
+  "prioritization": {
+    "score": 0.3147222222222222,
+    "abstained": false,
+    "abstention_reason": null,
+    "config_version": "msp-v1",
+    "weights_provisional": true,
+    "evidence_kinds": [
+      "observed",
+      "generated"
+    ],
+    "ood_status": "ood_moderate",
+    "uncertainty_level": "moderate",
+    "interpretation": "Prioritization score 0.315 supports experiment selection and expert review. This is not a clinical risk estimate and must not be interpreted as safe.",
+    "claim_boundary": "This prioritization score is not a clinical toxicity probability and must not be interpreted as a safety verdict.",
+    "contributions": [
+      {
+        "name": "perturbation_magnitude",
+        "weight": 0.18,
+        "value": 0.7,
+        "present": true,
+        "contribution": 0.126
+      },
+      {
+        "name": "replicate_consistency",
+        "weight": 0.1,
+        "value": 0.5,
+        "present": true,
+        "contribution": 0.05
+      },
+      {
+        "name": "method_consistency",
+        "weight": 0.08,
+        "value": 0.4,
+        "present": true,
+        "contribution": 0.032
+      },
+      {
+        "name": "stress_pathway_evidence",
+        "weight": 0.12,
+        "value": 0.65,
+        "present": true,
+        "contribution": 0.078
+      },
+      {
+        "name": "tissue_relevance",
+        "weight": 0.1,
+        "value": 0.9,
+        "present": true,
+        "contribution": 0.09000000000000001
+      },
+      {
+        "name": "target_expression",
+        "weight": 0.08,
+        "value": 0.6,
+        "present": true,
+        "contribution": 0.048
+      },
+      {
+        "name": "known_mechanism",
+        "weight": 0.08,
+        "value": 0.55,
+        "present": true,
+        "contribution": 0.044000000000000004
+      },
+      {
+        "name": "observed_data_agreement",
+        "weight": 0.1,
+        "value": 0.35,
+        "present": true,
+        "contribution": 0.034999999999999996
+      },
+      {
+        "name": "external_evidence",
+        "weight": 0.06,
+        "value": 0.2,
+        "present": true,
+        "contribution": 0.012
+      },
+      {
+        "name": "uncertainty_penalty",
+        "weight": 0.15,
+        "value": 0.55,
+        "present": true,
+        "contribution": -0.0825
+      },
+      {
+        "name": "ood_penalty",
+        "weight": 0.2,
+        "value": 0.2,
+        "present": true,
+        "contribution": -0.04000000000000001
+      },
+      {
+        "name": "generated_only_penalty",
+        "weight": 0.15,
+        "value": 0.4,
+        "present": true,
+        "contribution": -0.06
+      },
+      {
+        "name": "conflicting_evidence_penalty",
+        "weight": 0.15,
+        "value": 0.5,
+        "present": true,
+        "contribution": -0.075
+      }
+    ],
+    "provenance": {
+      "method_name": "molecular_safety_prioritization",
+      "method_version": "msp-v1",
+      "config_version": "msp-v1",
+      "input_hashes": [
+        "4c19d9a80631afd527a3d3ae1c8bd718818c1f867ece64dfccef685b64b1f37b"
+      ],
+      "processing_steps": [
+        "msp_v1_score",
+        "abstention_check",
+        "provenance_recording"
+      ],
+      "timestamp_utc": "2026-07-15T04:46:29+00:00",
+      "random_seed": null,
+      "uncertainty_status": "not_applicable",
+      "extra": []
+    },
+    "limitations": [
+      "Prioritization scores are not clinical toxicity probabilities.",
+      "Low scores must not be described as evidence of safety.",
+      "Weights are provisional and subject to sensitivity analysis."
+    ]
+  },
+  "recommendations": {
+    "ranked": [
+      {
+        "recommendation_type": "off_target_panel",
+        "priority_score": 2.8125,
+        "rule_match": true,
+        "scientific_question": "Are off-target effects contributing?",
+        "rationale": "Target panel clarifies selectivity concerns.",
+        "deprioritization_reasons": []
+      },
+      {
+        "recommendation_type": "additional_dose",
+        "priority_score": 2.8125,
+        "rule_match": true,
+        "scientific_question": "What is the dose-response relationship?",
+        "rationale": "Additional doses clarify exposure-response.",
+        "deprioritization_reasons": [
+          "lower priority than off_target_panel"
+        ]
+      },
+      {
+        "recommendation_type": "additional_time_point",
+        "priority_score": 1.875,
+        "rule_match": true,
+        "scientific_question": "When do transcriptomic changes emerge?",
+        "rationale": "Additional time points resolve temporal ambiguity.",
+        "deprioritization_reasons": [
+          "lower priority than off_target_panel"
+        ]
+      },
+      {
+        "recommendation_type": "mitochondrial_stress",
+        "priority_score": 1.5,
+        "rule_match": false,
+        "scientific_question": "Is mitochondrial stress present?",
+        "rationale": "Mitochondrial stress assay adds non-transcriptomic evidence.",
+        "deprioritization_reasons": [
+          "lower priority than off_target_panel"
+        ]
+      },
+      {
+        "recommendation_type": "cross_species_comparison",
+        "priority_score": 0.8333333333333333,
+        "rule_match": true,
+        "scientific_question": "Do species disagree on the molecular response?",
+        "rationale": "Cross-species comparison resolves conflicting evidence.",
+        "deprioritization_reasons": [
+          "lower priority than off_target_panel"
+        ]
+      },
+      {
+        "recommendation_type": "protein_level_validation",
+        "priority_score": 0.6666666666666666,
+        "rule_match": false,
+        "scientific_question": "Do transcriptomic changes translate to protein?",
+        "rationale": "Proteomics validates transcriptomic signals.",
+        "deprioritization_reasons": [
+          "lower priority than off_target_panel"
+        ]
+      }
+    ],
+    "deprioritized": [],
+    "abstained": false,
+    "abstention_reason": null,
+    "config_version": "exp-rec-v1",
+    "limitations": [
+      "Expected information value is a transparent heuristic, not Bayesian EVPI.",
+      "Cost and time categories are comparative placeholders, not quotes.",
+      "Recommendations do not claim clinical benefit of running an experiment."
+    ],
+    "provenance": {
+      "method_name": "experiment_recommendation",
+      "method_version": "exp-rec-v1",
+      "config_version": "exp-rec-v1",
+      "input_hashes": [
+        "b46e0104f5f80f8ffa56569d0ed2548160c31657920c21bb83f6c40b630ba068"
+      ],
+      "processing_steps": [
+        "rule_match",
+        "constraint_filter",
+        "eiv_rank"
+      ],
+      "timestamp_utc": "2026-07-15T04:46:29+00:00",
+      "random_seed": null,
+      "uncertainty_status": "not_applicable",
+      "extra": []
+    }
+  },
+  "report_stubs": [
+    {
+      "title": "FICTIONAL DEMO report stub \u2014 Candidate A vs B liver panel",
+      "citations": [
+        {
+          "id": "FICTIONAL-CIT-001",
+          "label": "[FICTIONAL] Demo citation for oxidative stress pathway",
+          "uri": "https://example.invalid/fictional/demo-cit-001"
+        },
+        {
+          "id": "FICTIONAL-CIT-002",
+          "label": "[FICTIONAL] Demo citation for CYP3A4 induction note",
+          "uri": "https://example.invalid/fictional/demo-cit-002"
+        }
+      ],
+      "caveat": "Citations are stubs for demo UI wiring; do not use as real evidence."
+    }
+  ]
+}

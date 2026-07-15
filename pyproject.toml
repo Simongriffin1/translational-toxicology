@@ -1,0 +1,73 @@
+[project]
+name = "human-safety-simulator"
+version = "0.1.0"
+description = "Human Safety Simulator monorepo (Python workspace)"
+readme = "README.md"
+requires-python = ">=3.12,<3.14"
+dependencies = []
+
+[tool.uv.workspace]
+members = [
+  "services/api",
+  "services/worker",
+  "scientific",
+]
+
+[tool.uv]
+package = false
+
+[dependency-groups]
+dev = [
+  "ruff>=0.11.0",
+  "mypy>=1.15.0",
+  "pytest>=8.3.0",
+  "pytest-asyncio>=0.25.0",
+  "httpx>=0.28.0",
+  "pip-audit>=2.8.0",
+  "pandas-stubs>=2.2.0",
+]
+# Optional live Synthesize Bio SDK (official package); keep separate so mock CI need not require auth.
+synthesize = [
+  "pysynthbio>=4.0.0",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+pythonpath = ["."]
+markers = [
+  "adversarial_ci_safe: CI-safe adversarial validation subset",
+  "adversarial_heavy: heavier adversarial / workflow_dispatch suite",
+]
+testpaths = [
+  "scientific/tests",
+  "services/api/tests",
+  "services/worker/tests",
+  "tests/adversarial",
+]
+
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+mypy_path = [
+  "services/api/src",
+  "services/worker/src",
+  "scientific/src",
+]
+packages = ["hss_api", "hss_worker", "hss_scientific"]
+namespace_packages = true
+explicit_package_bases = true
+
+[[tool.mypy.overrides]]
+module = [
+  "pysynthbio",
+  "pysynthbio.*",
+  "statsmodels.*",
+  "sklearn.*",
+  "scipy.*",
+]
+ignore_missing_imports = true
