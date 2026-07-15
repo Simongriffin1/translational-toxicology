@@ -12,13 +12,14 @@ import {
   updateCandidate,
   type LoadState,
 } from "@/lib/api";
-import { DEFAULT_DEV_AUTH, getApiBase } from "@/lib/dev-auth";
+import { getApiBase } from "@/lib/dev-auth";
+import { useAppAuth } from "@/components/AuthProvider";
 
 export default function CandidateDetailPage() {
   const params = useParams<{ projectId: string; candidateId: string }>();
   const { projectId, candidateId } = params;
   const apiBase = getApiBase();
-  const auth = DEFAULT_DEV_AUTH;
+  const auth = useAppAuth();
   const [state, setState] = useState<LoadState<CandidateRead>>({
     kind: "loading",
   });

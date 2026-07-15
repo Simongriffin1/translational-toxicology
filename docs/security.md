@@ -12,8 +12,10 @@
 
 - Explicit `AUTH_MODE`: `DEVELOPMENT` | `OIDC` | `DISABLED_FOR_TESTS`.
 - Production interactive auth is **OIDC only** (Authorization Code + PKCE, server-side sessions).
+- Staging acceptance uses a **real** IdP (Auth0 selected); see [staging-oidc-acceptance-plan.md](staging-oidc-acceptance-plan.md).
 - Development auth remains deterministic and visibly labeled; refused in production.
 - Legacy interactive static bearer tokens are **not** accepted in production.
+- Secrets for OIDC client and session signing live in the deployment platform secret manager only.
 - Organization isolation enforced server-side.
 - Explicit authorization policies (not ad-hoc checks).
 - Redacted logging; no raw uploaded datasets in logs or audit metadata.

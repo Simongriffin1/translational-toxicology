@@ -6,7 +6,7 @@
 | ------------------------- | ---------------------------------------- |
 | Codespaces / remote Linux | Primary development for thin-client Macs |
 | Local (optional)          | Light editing; Postgres may be remote    |
-| Staging                   | Pre-production validation                |
+| Staging                   | Pre-production validation; **OIDC required for auth acceptance** |
 | Production                | Customer workloads                       |
 
 ## Constraints
@@ -24,17 +24,23 @@
 - `worker` (job consumer)
 - PostgreSQL (managed in cloud)
 - Object storage: local FS in dev, S3-compatible in staging/prod
+- Staging IdP: Auth0 (or equivalent OIDC); secrets in platform secret manager
 
 ## Configuration
 
 Validated environment variables via Python `hss_api.config.Settings` and `packages/config`.
-`.env.example` without credentials.
+`.env.example` without credentials. Staging template: `infra/staging/env.staging.example`.
 
 **Production startup refuses** insecure settings: development auth, missing OIDC config,
 disabled issuer/audience validation, weak session secrets, insecure cookies, CSRF not ready,
 filesystem storage, sqlite, debug logs, unintended mock generation, demo seed flag,
 LLM without data-use approval, missing Sentry DSN when that backend is selected,
 legacy static service tokens.
+
+**Staging OIDC acceptance** additionally requires: real IdP, HTTPS, `AUTH_MODE=OIDC`,
+secure cookies, fake IdP disabled, development auth disabled. See
+[staging-oidc-acceptance-plan.md](staging-oidc-acceptance-plan.md) and
+[staging-oidc-runbook.md](staging-oidc-runbook.md).
 
 ## Health & shutdown
 
@@ -47,10 +53,12 @@ Frontend displays API reachability.
 - Structured JSON logs with secret redaction
 - Metrics / error-tracking abstractions (`noop` default)
 - Worker job timing hooks
+- Auth audits: safe event types only (never codes/tokens/PKCE/session cookie values)
 
 ## Docs
 
 - [staging-architecture.md](staging-architecture.md)
+- [staging-oidc-acceptance-plan.md](staging-oidc-acceptance-plan.md)
 - [deployment-checklist.md](deployment-checklist.md)
 - [rollback.md](rollback.md) · [migrations.md](migrations.md) · [backups.md](backups.md)
 - [threat-model.md](threat-model.md) · [privacy-model.md](privacy-model.md)
@@ -60,6 +68,7 @@ Frontend displays API reachability.
 
 GitHub Actions quality gates (including adversarial CI-safe subset) → build → deploy staging → promote production with approvals.
 Heavier adversarial suite: `.github/workflows/adversarial-heavy.yml` (`workflow_dispatch`).
+Staging OIDC Playwright: `npm run test:e2e:staging` — **manual**, never on pull-request CI.
 
 ## Compliance
 

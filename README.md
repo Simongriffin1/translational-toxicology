@@ -62,9 +62,17 @@ Development (`AUTH_MODE=DEVELOPMENT`):
 - `Authorization: Bearer dev:<email>`
 - `X-Organization-Id: <uuid>`
 
-Staging/production (`AUTH_MODE=OIDC`): browser uses opaque session cookies after OIDC login. See [docs/authentication-architecture.md](docs/authentication-architecture.md).
+Staging/production (`AUTH_MODE=OIDC`): browser uses opaque session cookies after OIDC login. Staging acceptance plan: [docs/staging-oidc-acceptance-plan.md](docs/staging-oidc-acceptance-plan.md). Runbook: [docs/staging-oidc-runbook.md](docs/staging-oidc-runbook.md).
 
 `DEV_AUTH_ENABLED` / `AUTH_MODE=DEVELOPMENT` **cannot** be used when `APP_ENV=production` (fail closed).
+
+Staging Playwright (manual, never PR CI):
+
+```bash
+cd apps/web && ALLOW_STAGING_E2E=true STAGING_BASE_URL=https://... \
+  STAGING_API_BASE_URL=https://... STAGING_TEST_USER=... STAGING_TEST_PASSWORD=... \
+  npm run test:e2e:staging
+```
 
 ## Make targets
 
@@ -120,4 +128,7 @@ Docs: [real-analysis-walkthrough.md](docs/real-analysis-walkthrough.md), [analys
 
 ## Phase status
 
-Foundation through AnalysisRun↔real pipeline integration is implemented. See [docs/progress.md](docs/progress.md). Product outputs remain research-use only — not clinical safety determinations.
+Foundation through AnalysisRun↔real pipeline integration and OIDC implementation are in-tree.
+Live staging OIDC acceptance against Auth0 is prepared but **not yet executed** pending HTTPS staging deploy
+([docs/acceptance/oidc-staging/ACCEPTANCE-RESULTS.md](docs/acceptance/oidc-staging/ACCEPTANCE-RESULTS.md)).
+Product outputs remain research-use only — not clinical safety determinations.

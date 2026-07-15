@@ -12,7 +12,8 @@ import {
 import { ClaimNatureBadge } from "@/components/ClaimNatureBadge";
 import { StatusPanel } from "@/components/StatusPanel";
 import { createEvidence, listEvidence, type LoadState } from "@/lib/api";
-import { DEFAULT_DEV_AUTH, getApiBase } from "@/lib/dev-auth";
+import { getApiBase } from "@/lib/dev-auth";
+import { useAppAuth } from "@/components/AuthProvider";
 
 const EVIDENCE_TYPES: EvidenceType[] = [
   "publication",
@@ -39,7 +40,7 @@ export default function EvidencePage() {
   const params = useParams<{ projectId: string }>();
   const projectId = params.projectId;
   const apiBase = getApiBase();
-  const auth = DEFAULT_DEV_AUTH;
+  const auth = useAppAuth();
   const [state, setState] = useState<LoadState<EvidenceRead[]>>({ kind: "loading" });
   const [title, setTitle] = useState("");
   const [summary, setSummary] = useState("");

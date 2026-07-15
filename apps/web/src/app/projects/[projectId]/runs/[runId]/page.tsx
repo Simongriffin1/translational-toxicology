@@ -9,14 +9,15 @@ import { ProjectShell } from "@/components/ProjectShell";
 import { RunNav } from "@/components/RunNav";
 import { StatusPanel } from "@/components/StatusPanel";
 import { getAnalysisRun, startAnalysisRun, type LoadState } from "@/lib/api";
-import { DEFAULT_DEV_AUTH, getApiBase } from "@/lib/dev-auth";
+import { getApiBase } from "@/lib/dev-auth";
+import { useAppAuth } from "@/components/AuthProvider";
 import type { AnalysisRunRead } from "@hss/contracts";
 
 export default function RunSummaryPage() {
   const params = useParams<{ projectId: string; runId: string }>();
   const { projectId, runId } = params;
   const apiBase = getApiBase();
-  const auth = DEFAULT_DEV_AUTH;
+  const auth = useAppAuth();
   const [state, setState] = useState<LoadState<AnalysisRunRead>>({
     kind: "loading",
   });

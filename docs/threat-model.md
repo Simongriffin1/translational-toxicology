@@ -23,11 +23,12 @@ Scope: Human Safety Simulator API, web, worker, Postgres, and object storage.
 
 | Threat | Mitigation |
 |--------|------------|
-| Dev auth in production | Startup refuse (`AUTH_MODE` / `DEV_AUTH_ENABLED`) |
-| Static interactive tokens in production | Startup refuse; OIDC required |
-| Session cookie theft / XSS | HttpOnly opaque session; no tokens in localStorage |
 | OIDC callback replay / login CSRF | Single-use state + PKCE; CSRF on mutating session routes |
 | Open redirect after login | `ALLOWED_REDIRECT_ORIGINS` allowlist |
+| Staging IdP misconfiguration | Fail-closed Settings; discovery issuer equality; HTTPS redirect URIs |
+| Session cookie theft / XSS | HttpOnly opaque session; no tokens in localStorage |
+| Dev auth in production | Startup refuse (`AUTH_MODE` / `DEV_AUTH_ENABLED`) |
+| Static interactive tokens in production | Startup refuse; OIDC required |
 | Cross-org data access | Server-side org isolation; 404 on unknown IDs |
 | Mock providers in production | Startup refuse mock generation mode |
 | Path traversal / formula CSV | Ingest security validators |

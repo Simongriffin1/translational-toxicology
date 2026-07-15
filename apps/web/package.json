@@ -9,7 +9,8 @@
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx --test src/lib/form-state.test.ts src/components/ClaimNatureBadge.test.ts",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:e2e:staging": "playwright test -c playwright.staging.config.ts"
   },
   "dependencies": {
     "@hss/config": "*",

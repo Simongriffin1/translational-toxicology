@@ -12,7 +12,8 @@ import {
   listExperimentDefinitions,
   type LoadState,
 } from "@/lib/api";
-import { DEFAULT_DEV_AUTH, getApiBase } from "@/lib/dev-auth";
+import { getApiBase } from "@/lib/dev-auth";
+import { useAppAuth, useAuthLoadKey } from "@/components/AuthProvider";
 import type { AnalysisRunSummary } from "@hss/contracts";
 
 type Overview = {
@@ -27,10 +28,14 @@ export default function ProjectOverviewPage() {
   const params = useParams<{ projectId: string }>();
   const projectId = params.projectId;
   const apiBase = getApiBase();
-  const auth = DEFAULT_DEV_AUTH;
+  const auth = useAppAuth();
+  const authLoadKey = useAuthLoadKey();
   const [state, setState] = useState<LoadState<Overview>>({ kind: "loading" });
 
   useEffect(() => {
+    if (authLoadKey === "loading") {
+      return;
+    }
     let cancelled = false;
     async function load(): Promise<void> {
       setState({ kind: "loading" });
@@ -64,7 +69,7 @@ export default function ProjectOverviewPage() {
     return () => {
       cancelled = true;
     };
-  }, [apiBase, auth, projectId]);
+  }, [apiBase, authLoadKey, projectId]);
 
   return (
     <ProjectShell

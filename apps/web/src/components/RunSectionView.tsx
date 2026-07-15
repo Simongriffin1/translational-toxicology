@@ -8,7 +8,8 @@ import { RunNav } from "@/components/RunNav";
 import { ScientificTable } from "@/components/ScientificTable";
 import { StatusPanel } from "@/components/StatusPanel";
 import { getAnalysisSection, type LoadState } from "@/lib/api";
-import { DEFAULT_DEV_AUTH, getApiBase } from "@/lib/dev-auth";
+import { getApiBase } from "@/lib/dev-auth";
+import { useAppAuth, useAuthLoadKey } from "@/components/AuthProvider";
 import type { AnalysisSectionResponse } from "@hss/contracts";
 
 export type RunSectionViewProps = {
@@ -31,12 +32,16 @@ export function RunSectionView({
   const params = useParams<{ projectId: string; runId: string }>();
   const { projectId, runId } = params;
   const apiBase = getApiBase();
-  const auth = DEFAULT_DEV_AUTH;
+  const auth = useAppAuth();
+  const authLoadKey = useAuthLoadKey();
   const [state, setState] = useState<LoadState<AnalysisSectionResponse>>({
     kind: "loading",
   });
 
   useEffect(() => {
+    if (authLoadKey === "loading") {
+      return;
+    }
     let cancelled = false;
     async function load(): Promise<void> {
       setState({ kind: "loading" });
@@ -68,7 +73,7 @@ export function RunSectionView({
     return () => {
       cancelled = true;
     };
-  }, [apiBase, auth, projectId, runId, section]);
+  }, [apiBase, authLoadKey, projectId, runId, section]);
 
   const rows = useMemo(() => {
     if (state.kind !== "ok" || !state.data.payload || !rowPath) {

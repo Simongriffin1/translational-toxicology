@@ -5,7 +5,8 @@ import { useEffect, useState } from "react";
 import { ScientificTable } from "@/components/ScientificTable";
 import { StatusPanel } from "@/components/StatusPanel";
 import { listAdminModels, type LoadState } from "@/lib/api";
-import { DEFAULT_DEV_AUTH, getApiBase } from "@/lib/dev-auth";
+import { getApiBase } from "@/lib/dev-auth";
+import { useAppAuth, useAuthLoadKey } from "@/components/AuthProvider";
 
 type ModelRow = {
   provider_name: string;
@@ -18,10 +19,14 @@ type ModelRow = {
 
 export default function AdminModelsPage() {
   const apiBase = getApiBase();
-  const auth = DEFAULT_DEV_AUTH;
+  const auth = useAppAuth();
+  const authLoadKey = useAuthLoadKey();
   const [state, setState] = useState<LoadState<ModelRow[]>>({ kind: "loading" });
 
   useEffect(() => {
+    if (authLoadKey === "loading") {
+      return;
+    }
     let cancelled = false;
     async function load(): Promise<void> {
       setState({ kind: "loading" });
@@ -57,7 +62,7 @@ export default function AdminModelsPage() {
     return () => {
       cancelled = true;
     };
-  }, [apiBase, auth]);
+  }, [apiBase, authLoadKey]);
 
   return (
     <main className="min-h-screen bg-zinc-950 px-6 py-10 text-zinc-50">

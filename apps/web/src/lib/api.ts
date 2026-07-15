@@ -30,10 +30,23 @@ import {
   unresolvedOntologyListSchema,
 } from "@hss/contracts";
 
+/** @deprecated Use AppAuth — retained for Playwright helpers. */
 export type DevAuth = {
   email: string;
   organizationId: string;
 };
+
+export type AppAuth =
+  | {
+      mode: "development";
+      email: string;
+      organizationId: string;
+    }
+  | {
+      mode: "oidc";
+      organizationId: string;
+      csrfToken?: string;
+    };
 
 export type LoadState<T> =
   | { kind: "loading" }
@@ -41,12 +54,25 @@ export type LoadState<T> =
   | { kind: "error"; message: string }
   | { kind: "ok"; data: T };
 
-function authHeaders(auth: DevAuth): HeadersInit {
-  return {
-    Authorization: `Bearer dev:${auth.email}`,
+function authHeaders(auth: AppAuth, json = true): HeadersInit {
+  const headers: Record<string, string> = {
     "X-Organization-Id": auth.organizationId,
-    "Content-Type": "application/json",
   };
+  if (json) {
+    headers["Content-Type"] = "application/json";
+  }
+  if (auth.mode === "development") {
+    headers.Authorization = `Bearer dev:${auth.email}`;
+    return headers;
+  }
+  if (auth.csrfToken) {
+    headers["X-CSRF-Token"] = auth.csrfToken;
+  }
+  return headers;
+}
+
+function fetchCredentials(auth: AppAuth): RequestCredentials | undefined {
+  return auth.mode === "oidc" ? "include" : undefined;
 }
 
 async function parseError(response: Response): Promise<string> {
@@ -64,9 +90,10 @@ async function parseError(response: Response): Promise<string> {
 export async function listCandidates(
   apiBase: string,
   projectId: string,
-  auth: DevAuth,
+  auth: AppAuth,
 ): Promise<ReturnType<typeof candidateListResponseSchema.parse>> {
   const response = await fetch(`${apiBase}/projects/${projectId}/candidates`, {
+    credentials: fetchCredentials(auth),
     headers: authHeaders(auth),
   });
   if (!response.ok) {
@@ -78,12 +105,12 @@ export async function listCandidates(
 export async function createCandidate(
   apiBase: string,
   projectId: string,
-  auth: DevAuth,
+  auth: AppAuth,
   payload: CandidateCreate,
 ): Promise<ReturnType<typeof candidateReadSchema.parse>> {
   const response = await fetch(`${apiBase}/projects/${projectId}/candidates`, {
     method: "POST",
-    headers: authHeaders(auth),
+    credentials: fetchCredentials(auth), headers: authHeaders(auth),
     body: JSON.stringify(payload),
   });
   if (!response.ok) {
@@ -96,11 +123,11 @@ export async function getCandidate(
   apiBase: string,
   projectId: string,
   candidateId: string,
-  auth: DevAuth,
+  auth: AppAuth,
 ): Promise<ReturnType<typeof candidateReadSchema.parse>> {
   const response = await fetch(
     `${apiBase}/projects/${projectId}/candidates/${candidateId}`,
-    { headers: authHeaders(auth) },
+    { credentials: fetchCredentials(auth), headers: authHeaders(auth) },
   );
   if (!response.ok) {
     throw new Error(await parseError(response));
@@ -112,14 +139,14 @@ export async function updateCandidate(
   apiBase: string,
   projectId: string,
   candidateId: string,
-  auth: DevAuth,
+  auth: AppAuth,
   payload: Record<string, unknown>,
 ): Promise<ReturnType<typeof candidateReadSchema.parse>> {
   const response = await fetch(
     `${apiBase}/projects/${projectId}/candidates/${candidateId}`,
     {
       method: "PATCH",
-      headers: authHeaders(auth),
+      credentials: fetchCredentials(auth), headers: authHeaders(auth),
       body: JSON.stringify(payload),
     },
   );
@@ -133,14 +160,14 @@ export async function assignTarget(
   apiBase: string,
   projectId: string,
   candidateId: string,
-  auth: DevAuth,
+  auth: AppAuth,
   payload: Record<string, unknown>,
 ): Promise<{ unrecognized_identifier: boolean }> {
   const response = await fetch(
     `${apiBase}/projects/${projectId}/candidates/${candidateId}/targets`,
     {
       method: "POST",
-      headers: authHeaders(auth),
+      credentials: fetchCredentials(auth), headers: authHeaders(auth),
       body: JSON.stringify(payload),
     },
   );
@@ -154,14 +181,14 @@ export async function assignOffTarget(
   apiBase: string,
   projectId: string,
   candidateId: string,
-  auth: DevAuth,
+  auth: AppAuth,
   payload: Record<string, unknown>,
 ): Promise<{ unrecognized_identifier: boolean }> {
   const response = await fetch(
     `${apiBase}/projects/${projectId}/candidates/${candidateId}/off-targets`,
     {
       method: "POST",
-      headers: authHeaders(auth),
+      credentials: fetchCredentials(auth), headers: authHeaders(auth),
       body: JSON.stringify(payload),
     },
   );
@@ -174,14 +201,14 @@ export async function assignOffTarget(
 export async function createExperimentDefinition(
   apiBase: string,
   projectId: string,
-  auth: DevAuth,
+  auth: AppAuth,
   payload: ExperimentDefinitionCreate,
 ): Promise<unknown> {
   const response = await fetch(
     `${apiBase}/projects/${projectId}/experiment-definitions`,
     {
       method: "POST",
-      headers: authHeaders(auth),
+      credentials: fetchCredentials(auth), headers: authHeaders(auth),
       body: JSON.stringify(payload),
     },
   );
@@ -194,11 +221,11 @@ export async function createExperimentDefinition(
 export async function listUnresolvedOntologyMappings(
   apiBase: string,
   projectId: string,
-  auth: DevAuth,
+  auth: AppAuth,
 ): Promise<ReturnType<typeof unresolvedOntologyListSchema.parse>> {
   const response = await fetch(
     `${apiBase}/projects/${projectId}/ontology-mappings/unresolved`,
-    { headers: authHeaders(auth) },
+    { credentials: fetchCredentials(auth), headers: authHeaders(auth) },
   );
   if (!response.ok) {
     throw new Error(await parseError(response));
@@ -208,12 +235,12 @@ export async function listUnresolvedOntologyMappings(
 
 export async function createProject(
   apiBase: string,
-  auth: DevAuth,
+  auth: AppAuth,
   name: string,
 ): Promise<{ id: string; name: string }> {
   const response = await fetch(`${apiBase}/projects`, {
     method: "POST",
-    headers: authHeaders(auth),
+    credentials: fetchCredentials(auth), headers: authHeaders(auth),
     body: JSON.stringify({ name, development_stage: "discovery" }),
   });
   if (!response.ok) {
@@ -224,10 +251,10 @@ export async function createProject(
 
 export async function listProjects(
   apiBase: string,
-  auth: DevAuth,
+  auth: AppAuth,
 ): Promise<{ items: Array<{ id: string; name: string }> }> {
   const response = await fetch(`${apiBase}/projects`, {
-    headers: authHeaders(auth),
+    credentials: fetchCredentials(auth), headers: authHeaders(auth),
   });
   if (!response.ok) {
     throw new Error(await parseError(response));
@@ -239,10 +266,10 @@ export async function listProjects(
 
 export async function getTranscriptomicIntegration(
   apiBase: string,
-  auth: DevAuth,
+  auth: AppAuth,
 ): Promise<ReturnType<typeof integrationStatusSchema.parse>> {
   const response = await fetch(`${apiBase}/integrations/transcriptomic`, {
-    headers: authHeaders(auth),
+    credentials: fetchCredentials(auth), headers: authHeaders(auth),
   });
   if (!response.ok) {
     throw new Error(await parseError(response));
@@ -253,12 +280,12 @@ export async function getTranscriptomicIntegration(
 export async function listSimulationModels(
   apiBase: string,
   projectId: string,
-  auth: DevAuth,
+  auth: AppAuth,
 ): Promise<ReturnType<typeof modelListResponseSchema.parse>> {
   const response = await fetch(
     `${apiBase}/projects/${projectId}/simulations/models`,
     {
-      headers: authHeaders(auth),
+      credentials: fetchCredentials(auth), headers: authHeaders(auth),
     },
   );
   if (!response.ok) {
@@ -270,10 +297,10 @@ export async function listSimulationModels(
 export async function listSimulations(
   apiBase: string,
   projectId: string,
-  auth: DevAuth,
+  auth: AppAuth,
 ): Promise<ReturnType<typeof simulationRunListSchema.parse>> {
   const response = await fetch(`${apiBase}/projects/${projectId}/simulations`, {
-    headers: authHeaders(auth),
+    credentials: fetchCredentials(auth), headers: authHeaders(auth),
   });
   if (!response.ok) {
     throw new Error(await parseError(response));
@@ -284,13 +311,13 @@ export async function listSimulations(
 export async function createSimulation(
   apiBase: string,
   projectId: string,
-  auth: DevAuth,
+  auth: AppAuth,
   payload: SimulationCreate,
 ): Promise<ReturnType<typeof simulationRunSchema.parse>> {
   const body = simulationCreateSchema.parse(payload);
   const response = await fetch(`${apiBase}/projects/${projectId}/simulations`, {
     method: "POST",
-    headers: authHeaders(auth),
+    credentials: fetchCredentials(auth), headers: authHeaders(auth),
     body: JSON.stringify(body),
   });
   if (!response.ok) {
@@ -303,11 +330,11 @@ export async function getSimulation(
   apiBase: string,
   projectId: string,
   runId: string,
-  auth: DevAuth,
+  auth: AppAuth,
 ): Promise<ReturnType<typeof simulationRunSchema.parse>> {
   const response = await fetch(
     `${apiBase}/projects/${projectId}/simulations/${runId}`,
-    { headers: authHeaders(auth) },
+    { credentials: fetchCredentials(auth), headers: authHeaders(auth) },
   );
   if (!response.ok) {
     throw new Error(await parseError(response));
@@ -327,10 +354,10 @@ export function simulationArtifactDownloadUrl(
 export async function listEvidence(
   apiBase: string,
   projectId: string,
-  auth: DevAuth,
+  auth: AppAuth,
 ): Promise<ReturnType<typeof evidenceListResponseSchema.parse>> {
   const response = await fetch(`${apiBase}/projects/${projectId}/evidence`, {
-    headers: authHeaders(auth),
+    credentials: fetchCredentials(auth), headers: authHeaders(auth),
   });
   if (!response.ok) {
     throw new Error(await parseError(response));
@@ -341,12 +368,12 @@ export async function listEvidence(
 export async function createEvidence(
   apiBase: string,
   projectId: string,
-  auth: DevAuth,
+  auth: AppAuth,
   payload: EvidenceCreate,
 ): Promise<ReturnType<typeof evidenceReadSchema.parse>> {
   const response = await fetch(`${apiBase}/projects/${projectId}/evidence`, {
     method: "POST",
-    headers: authHeaders(auth),
+    credentials: fetchCredentials(auth), headers: authHeaders(auth),
     body: JSON.stringify(payload),
   });
   if (!response.ok) {
@@ -358,10 +385,10 @@ export async function createEvidence(
 export async function listDatasets(
   apiBase: string,
   projectId: string,
-  auth: DevAuth,
+  auth: AppAuth,
 ): Promise<ReturnType<typeof datasetListResponseSchema.parse>> {
   const response = await fetch(`${apiBase}/projects/${projectId}/datasets`, {
-    headers: authHeaders(auth),
+    credentials: fetchCredentials(auth), headers: authHeaders(auth),
   });
   if (!response.ok) {
     throw new Error(await parseError(response));
@@ -372,14 +399,14 @@ export async function listDatasets(
 export async function createDatasetWizard(
   apiBase: string,
   projectId: string,
-  auth: DevAuth,
+  auth: AppAuth,
   payload: DatasetCreate,
 ): Promise<ReturnType<typeof datasetWizardCreateResponseSchema.parse>> {
   const response = await fetch(
     `${apiBase}/projects/${projectId}/datasets/wizard`,
     {
       method: "POST",
-      headers: authHeaders(auth),
+      credentials: fetchCredentials(auth), headers: authHeaders(auth),
       body: JSON.stringify(payload),
     },
   );
@@ -394,7 +421,7 @@ export async function uploadDatasetFiles(
   projectId: string,
   datasetId: string,
   versionId: string,
-  auth: DevAuth,
+  auth: AppAuth,
   expressionFile: File,
   metadataFile: File | null,
 ): Promise<unknown> {
@@ -408,10 +435,8 @@ export async function uploadDatasetFiles(
     `${apiBase}/projects/${projectId}/datasets/${datasetId}/versions/${versionId}/files`,
     {
       method: "POST",
-      headers: {
-        Authorization: `Bearer dev:${auth.email}`,
-        "X-Organization-Id": auth.organizationId,
-      },
+      credentials: fetchCredentials(auth),
+      headers: authHeaders(auth, false),
       body: form,
     },
   );
@@ -426,11 +451,11 @@ export async function getDatasetValidation(
   projectId: string,
   datasetId: string,
   versionId: string,
-  auth: DevAuth,
+  auth: AppAuth,
 ): Promise<ReturnType<typeof validationStatusResponseSchema.parse>> {
   const response = await fetch(
     `${apiBase}/projects/${projectId}/datasets/${datasetId}/versions/${versionId}/validation`,
-    { headers: authHeaders(auth) },
+    { credentials: fetchCredentials(auth), headers: authHeaders(auth) },
   );
   if (!response.ok) {
     throw new Error(await parseError(response));
@@ -443,11 +468,11 @@ export async function getDatasetProblems(
   projectId: string,
   datasetId: string,
   versionId: string,
-  auth: DevAuth,
+  auth: AppAuth,
 ): Promise<ReturnType<typeof problemsResponseSchema.parse>> {
   const response = await fetch(
     `${apiBase}/projects/${projectId}/datasets/${datasetId}/versions/${versionId}/problems`,
-    { headers: authHeaders(auth) },
+    { credentials: fetchCredentials(auth), headers: authHeaders(auth) },
   );
   if (!response.ok) {
     throw new Error(await parseError(response));
@@ -460,11 +485,11 @@ export async function getSamplePreview(
   projectId: string,
   datasetId: string,
   versionId: string,
-  auth: DevAuth,
+  auth: AppAuth,
 ): Promise<ReturnType<typeof previewResponseSchema.parse>> {
   const response = await fetch(
     `${apiBase}/projects/${projectId}/datasets/${datasetId}/versions/${versionId}/preview/samples`,
-    { headers: authHeaders(auth) },
+    { credentials: fetchCredentials(auth), headers: authHeaders(auth) },
   );
   if (!response.ok) {
     throw new Error(await parseError(response));
@@ -477,11 +502,11 @@ export async function getGenePreview(
   projectId: string,
   datasetId: string,
   versionId: string,
-  auth: DevAuth,
+  auth: AppAuth,
 ): Promise<ReturnType<typeof previewResponseSchema.parse>> {
   const response = await fetch(
     `${apiBase}/projects/${projectId}/datasets/${datasetId}/versions/${versionId}/preview/genes`,
-    { headers: authHeaders(auth) },
+    { credentials: fetchCredentials(auth), headers: authHeaders(auth) },
   );
   if (!response.ok) {
     throw new Error(await parseError(response));
@@ -494,11 +519,11 @@ export async function getDatasetProvenance(
   projectId: string,
   datasetId: string,
   versionId: string,
-  auth: DevAuth,
+  auth: AppAuth,
 ): Promise<ReturnType<typeof provenanceResponseSchema.parse>> {
   const response = await fetch(
     `${apiBase}/projects/${projectId}/datasets/${datasetId}/versions/${versionId}/provenance`,
-    { headers: authHeaders(auth) },
+    { credentials: fetchCredentials(auth), headers: authHeaders(auth) },
   );
   if (!response.ok) {
     throw new Error(await parseError(response));
@@ -509,7 +534,7 @@ export async function getDatasetProvenance(
 export async function runAnalysis(
   apiBase: string,
   projectId: string,
-  auth: DevAuth,
+  auth: AppAuth,
   kind: "bulk-rna" | "pathways/ora" | "prioritization" | "recommendations",
   payload: Record<string, unknown>,
 ): Promise<Record<string, unknown>> {
@@ -517,7 +542,7 @@ export async function runAnalysis(
     `${apiBase}/projects/${projectId}/analyses/${kind}`,
     {
       method: "POST",
-      headers: authHeaders(auth),
+      credentials: fetchCredentials(auth), headers: authHeaders(auth),
       body: JSON.stringify(payload),
     },
   );
@@ -530,10 +555,10 @@ export async function runAnalysis(
 export async function getProject(
   apiBase: string,
   projectId: string,
-  auth: DevAuth,
+  auth: AppAuth,
 ): Promise<{ id: string; name: string; description: string | null }> {
   const response = await fetch(`${apiBase}/projects/${projectId}`, {
-    headers: authHeaders(auth),
+    credentials: fetchCredentials(auth), headers: authHeaders(auth),
   });
   if (!response.ok) {
     throw new Error(await parseError(response));
@@ -548,11 +573,11 @@ export async function getProject(
 export async function listExperimentDefinitions(
   apiBase: string,
   projectId: string,
-  auth: DevAuth,
+  auth: AppAuth,
 ): Promise<{ items: Array<{ id: string; comparator: string | null }> }> {
   const response = await fetch(
     `${apiBase}/projects/${projectId}/experiment-definitions`,
-    { headers: authHeaders(auth) },
+    { credentials: fetchCredentials(auth), headers: authHeaders(auth) },
   );
   if (!response.ok) {
     throw new Error(await parseError(response));
@@ -565,10 +590,10 @@ export async function listExperimentDefinitions(
 export async function listAnalysisRuns(
   apiBase: string,
   projectId: string,
-  auth: DevAuth,
+  auth: AppAuth,
 ): Promise<ReturnType<typeof analysisRunListResponseSchema.parse>> {
   const response = await fetch(`${apiBase}/projects/${projectId}/runs`, {
-    headers: authHeaders(auth),
+    credentials: fetchCredentials(auth), headers: authHeaders(auth),
   });
   if (!response.ok) {
     throw new Error(await parseError(response));
@@ -580,13 +605,13 @@ export async function startAnalysisRun(
   apiBase: string,
   projectId: string,
   runId: string,
-  auth: DevAuth,
+  auth: AppAuth,
 ): Promise<ReturnType<typeof analysisRunReadSchema.parse>> {
   const response = await fetch(
     `${apiBase}/projects/${projectId}/runs/${runId}/start`,
     {
       method: "POST",
-      headers: authHeaders(auth),
+      credentials: fetchCredentials(auth), headers: authHeaders(auth),
     },
   );
   if (!response.ok) {
@@ -599,11 +624,11 @@ export async function getAnalysisStages(
   apiBase: string,
   projectId: string,
   runId: string,
-  auth: DevAuth,
+  auth: AppAuth,
 ): Promise<{ items: Array<{ stage_name: string; status: string }> }> {
   const response = await fetch(
     `${apiBase}/projects/${projectId}/runs/${runId}/stages`,
-    { headers: authHeaders(auth) },
+    { credentials: fetchCredentials(auth), headers: authHeaders(auth) },
   );
   if (!response.ok) {
     throw new Error(await parseError(response));
@@ -616,13 +641,13 @@ export async function getAnalysisStages(
 export async function createAnalysisRun(
   apiBase: string,
   projectId: string,
-  auth: DevAuth,
+  auth: AppAuth,
   payload: AnalysisRunCreate,
 ): Promise<ReturnType<typeof analysisRunReadSchema.parse>> {
   const body = analysisRunCreateSchema.parse(payload);
   const response = await fetch(`${apiBase}/projects/${projectId}/runs`, {
     method: "POST",
-    headers: authHeaders(auth),
+    credentials: fetchCredentials(auth), headers: authHeaders(auth),
     body: JSON.stringify(body),
   });
   if (!response.ok) {
@@ -635,11 +660,11 @@ export async function getAnalysisRun(
   apiBase: string,
   projectId: string,
   runId: string,
-  auth: DevAuth,
+  auth: AppAuth,
 ): Promise<ReturnType<typeof analysisRunReadSchema.parse>> {
   const response = await fetch(
     `${apiBase}/projects/${projectId}/runs/${runId}`,
-    { headers: authHeaders(auth) },
+    { credentials: fetchCredentials(auth), headers: authHeaders(auth) },
   );
   if (!response.ok) {
     throw new Error(await parseError(response));
@@ -652,11 +677,11 @@ export async function getAnalysisSection(
   projectId: string,
   runId: string,
   section: string,
-  auth: DevAuth,
+  auth: AppAuth,
 ): Promise<ReturnType<typeof analysisSectionResponseSchema.parse>> {
   const response = await fetch(
     `${apiBase}/projects/${projectId}/runs/${runId}/sections/${section}`,
-    { headers: authHeaders(auth) },
+    { credentials: fetchCredentials(auth), headers: authHeaders(auth) },
   );
   if (!response.ok) {
     throw new Error(await parseError(response));
@@ -668,11 +693,11 @@ export async function getAnalysisReport(
   apiBase: string,
   projectId: string,
   runId: string,
-  auth: DevAuth,
+  auth: AppAuth,
 ): Promise<ReturnType<typeof reportHtmlResponseSchema.parse>> {
   const response = await fetch(
     `${apiBase}/projects/${projectId}/runs/${runId}/report`,
-    { headers: authHeaders(auth) },
+    { credentials: fetchCredentials(auth), headers: authHeaders(auth) },
   );
   if (!response.ok) {
     throw new Error(await parseError(response));
@@ -691,10 +716,10 @@ export function analysisTableDownloadUrl(
 
 export async function listAdminModels(
   apiBase: string,
-  auth: DevAuth,
+  auth: AppAuth,
 ): Promise<ReturnType<typeof adminModelListSchema.parse>> {
   const response = await fetch(`${apiBase}/admin/models`, {
-    headers: authHeaders(auth),
+    credentials: fetchCredentials(auth), headers: authHeaders(auth),
   });
   if (!response.ok) {
     throw new Error(await parseError(response));
@@ -704,7 +729,7 @@ export async function listAdminModels(
 
 export async function listAdminAudit(
   apiBase: string,
-  auth: DevAuth,
+  auth: AppAuth,
   params?: { targetType?: string; targetId?: string },
 ): Promise<ReturnType<typeof auditEventListSchema.parse>> {
   const qs = new URLSearchParams();
@@ -712,7 +737,7 @@ export async function listAdminAudit(
   if (params?.targetId) qs.set("target_id", params.targetId);
   const suffix = qs.toString() ? `?${qs.toString()}` : "";
   const response = await fetch(`${apiBase}/admin/audit${suffix}`, {
-    headers: authHeaders(auth),
+    credentials: fetchCredentials(auth), headers: authHeaders(auth),
   });
   if (!response.ok) {
     throw new Error(await parseError(response));

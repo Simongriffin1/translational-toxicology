@@ -18,7 +18,8 @@ import {
   simulationArtifactDownloadUrl,
   type LoadState,
 } from "@/lib/api";
-import { DEFAULT_DEV_AUTH, getApiBase } from "@/lib/dev-auth";
+import { getApiBase } from "@/lib/dev-auth";
+import { useAppAuth, useAuthLoadKey } from "@/components/AuthProvider";
 
 type Kind = SimulationCreate["kind"];
 
@@ -82,7 +83,8 @@ export default function SimulationsPage() {
   const params = useParams<{ projectId: string }>();
   const projectId = params.projectId;
   const apiBase = getApiBase();
-  const auth = DEFAULT_DEV_AUTH;
+  const auth = useAppAuth();
+  const authLoadKey = useAuthLoadKey();
 
   const [integration, setIntegration] = useState<
     LoadState<{
@@ -133,9 +135,12 @@ export default function SimulationsPage() {
           error instanceof Error ? error.message : "Failed to load simulations",
       });
     }
-  }, [apiBase, auth, projectId]);
+  }, [apiBase, authLoadKey, projectId]);
 
   useEffect(() => {
+    if (authLoadKey === "loading") {
+      return;
+    }
     async function bootstrap(): Promise<void> {
       try {
         const status = await getTranscriptomicIntegration(apiBase, auth);
@@ -177,9 +182,12 @@ export default function SimulationsPage() {
       await refreshRuns();
     }
     void bootstrap();
-  }, [apiBase, auth, projectId, refreshRuns]);
+  }, [apiBase, authLoadKey, projectId, refreshRuns, auth]);
 
   useEffect(() => {
+    if (authLoadKey === "loading") {
+      return;
+    }
     if (!selectedRunId) {
       setSelectedRun(null);
       return;
@@ -215,7 +223,7 @@ export default function SimulationsPage() {
     return () => {
       cancelled = true;
     };
-  }, [apiBase, auth, projectId, selectedRunId]);
+  }, [apiBase, authLoadKey, projectId, selectedRunId]);
 
   async function onSubmit(event: React.FormEvent): Promise<void> {
     event.preventDefault();
@@ -579,11 +587,18 @@ export default function SimulationsPage() {
                             selectedRun.id,
                             artifact.id,
                           );
+                          const headers: Record<string, string> = {
+                            "X-Organization-Id": auth.organizationId,
+                          };
+                          if (auth.mode === "development") {
+                            headers.Authorization = `Bearer dev:${auth.email}`;
+                          } else if (auth.csrfToken) {
+                            headers["X-CSRF-Token"] = auth.csrfToken;
+                          }
                           const response = await fetch(url, {
-                            headers: {
-                              Authorization: `Bearer dev:${auth.email}`,
-                              "X-Organization-Id": auth.organizationId,
-                            },
+                            credentials:
+                              auth.mode === "oidc" ? "include" : undefined,
+                            headers,
                           });
                           if (!response.ok) {
                             setFormError(`Download failed: HTTP ${response.status}`);

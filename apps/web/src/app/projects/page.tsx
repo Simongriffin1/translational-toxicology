@@ -4,13 +4,14 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { StatusPanel } from "@/components/StatusPanel";
 import { createProject, listProjects, type LoadState } from "@/lib/api";
-import { DEFAULT_DEV_AUTH, getApiBase } from "@/lib/dev-auth";
+import { getApiBase } from "@/lib/dev-auth";
+import { useAppAuth } from "@/components/AuthProvider";
 
 type ProjectItem = { id: string; name: string };
 
 export default function ProjectsPage() {
   const apiBase = getApiBase();
-  const auth = DEFAULT_DEV_AUTH;
+  const auth = useAppAuth();
   const [state, setState] = useState<LoadState<ProjectItem[]>>({
     kind: "loading",
   });
@@ -68,7 +69,7 @@ export default function ProjectsPage() {
           </p>
           <h1 className="text-3xl font-semibold">Projects</h1>
           <p className="text-zinc-400 text-sm">
-            Development auth: {auth.email}. Research use only — not clinical
+            Signed in as: {auth.displayEmail}. Research use only — not clinical
             safety.
           </p>
         </header>

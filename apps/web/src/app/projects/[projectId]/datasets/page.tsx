@@ -24,7 +24,8 @@ import {
   uploadDatasetFiles,
   type LoadState,
 } from "@/lib/api";
-import { DEFAULT_DEV_AUTH, getApiBase } from "@/lib/dev-auth";
+import { getApiBase } from "@/lib/dev-auth";
+import { useAppAuth } from "@/components/AuthProvider";
 
 const CLAIM_NATURES: ClaimNature[] = [
   "observed",
@@ -47,7 +48,7 @@ export default function DatasetsPage() {
   const params = useParams<{ projectId: string }>();
   const projectId = params.projectId;
   const apiBase = getApiBase();
-  const auth = DEFAULT_DEV_AUTH;
+  const auth = useAppAuth();
 
   const [listState, setListState] = useState<LoadState<DatasetRead[]>>({ kind: "loading" });
   const [step, setStep] = useState<WizardStep>("list");

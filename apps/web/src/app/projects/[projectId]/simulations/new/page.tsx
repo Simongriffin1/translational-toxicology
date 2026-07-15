@@ -6,7 +6,8 @@ import { useState } from "react";
 import { ProjectShell } from "@/components/ProjectShell";
 import { StatusPanel } from "@/components/StatusPanel";
 import { createAnalysisRun, startAnalysisRun, type LoadState } from "@/lib/api";
-import { DEFAULT_DEV_AUTH, getApiBase } from "@/lib/dev-auth";
+import { getApiBase } from "@/lib/dev-auth";
+import { useAppAuth } from "@/components/AuthProvider";
 import type { AnalysisRunRead } from "@hss/contracts";
 
 /**
@@ -17,7 +18,7 @@ export default function NewSimulationPage() {
   const projectId = params.projectId;
   const router = useRouter();
   const apiBase = getApiBase();
-  const auth = DEFAULT_DEV_AUTH;
+  const auth = useAppAuth();
   const [runMode, setRunMode] = useState<"FICTIONAL_DEMO" | "REAL_ANALYSIS">(
     "FICTIONAL_DEMO",
   );

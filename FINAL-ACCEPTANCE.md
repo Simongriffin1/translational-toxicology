@@ -2,7 +2,7 @@
 
 **Date:** 2026-07-15  
 **Environment:** Developer workstation macOS (darwin), Node 22, Python 3.12, uv, npm workspaces  
-**Verdict:** **CONDITIONAL PASS** for OIDC authentication phase — production static interactive tokens removed; OIDC Authorization Code + PKCE verified with in-repo fake IdP (API integration). Full browser OIDC against a staging IdP remains an operational follow-up. **Not** a clinical/regulatory readiness pass.
+**Verdict:** **FAIL for live staging OIDC acceptance** — plan, runbook, frontend OIDC session path, and staging Playwright suite are ready; HTTPS staging + Auth0 tenant journey **not executed**. Prior fake-IdP OIDC implementation remains viable for CI. **Not** a clinical/regulatory readiness pass.
 
 ---
 
@@ -11,9 +11,6 @@
 ```bash
 export PATH="$HOME/.local/bin:$PATH"
 
-uv run pytest scientific/tests services/api/tests services/worker/tests tests/adversarial -q
-# Result: 247 passed, 6 warnings
-
 uv run ruff check services/api/src scientific/src services/worker/src tests/adversarial
 # Result: All checks passed!
 
@@ -21,44 +18,66 @@ uv run mypy services/api/src/hss_api
 # Result: Success — 99 source files
 
 npm run typecheck
-# Result: pass
+# Result: pass (web + packages)
+
+npm run test
+# Result: pass (web + packages unit tests)
 
 npm run build --workspace=web
 # Result: pass
 
+uv run pytest scientific/tests services/api/tests services/worker/tests tests/adversarial -q
+# Result: 247 passed, 6 warnings
+
 cd apps/web && E2E_ORG_ID=11111111-1111-4111-8111-111111111111 \
   npx playwright test e2e/real-analysis.spec.ts e2e/result-workflow.spec.ts e2e/auth-banner.spec.ts --reporter=line
-# Result: passed (includes DEVELOPMENT banner + scientific journeys)
+# Result: 4 passed
+
+npm run test:e2e:staging
+# Result: refused without ALLOW_STAGING_E2E=true (expected guard)
+
+# Live staging browser suite: NOT RUN (no HTTPS staging / Auth0 secrets)
 ```
 
-OIDC API suite (`test_oidc_flow.py`): login/callback/session, invalid state, replay, open redirect, logout, CSRF, invitation accept/mismatch — **passed** via fake IdP (in-process).
+OIDC API suite (`test_oidc_flow.py`): covered within the 247 pytest run via fake IdP.
+
+Secret scan: gitleaks not installed locally; CI `gitleaks-action` remains the gate.  
+Dependency scan: `pip-audit` reported known `cryptography` advisories (continue-on-error posture in CI); npm audit not re-run this pass.
 
 ---
 
-## Phase checklist
+## Phase checklist — staging OIDC acceptance
 
 | Condition | Result |
 |-----------|--------|
-| OIDC code+PKCE works (fake IdP) | **PASS** |
-| Secure server-side sessions | **PASS** |
-| Production static interactive tokens disabled | **PASS** |
-| DEVELOPMENT auth usable + labeled | **PASS** |
-| Local membership authoritative | **PASS** |
-| Cross-org isolation intact | **PASS** (existing suite) |
-| Invitations auditable | **PASS** (API) |
-| Scientific workflows unchanged | **PASS** (Playwright real-analysis/result-workflow) |
-| Production fail-closed insecure auth | **PASS** |
-| Clean browser OIDC acceptance vs live/staging IdP | **NOT RUN** (API fake covers protocol; staging wiring operational) |
-| Docs state limitations | **PASS** |
+| Real external staging OIDC provider used | **FAIL** (Auth0 selected; tenant not provisioned here) |
+| Deployed app `AUTH_MODE=OIDC` over HTTPS | **FAIL** (templates only; no live deploy) |
+| Real browser login | **FAIL** (not executed live) |
+| Invitation acceptance | **FAIL** (live); fake-IdP API **PASS** |
+| Local organization authorization | **PASS** (existing suite); live staging **NOT RUN** |
+| REAL_ANALYSIS under OIDC session | **FAIL** (live); DEVELOPMENT Playwright **PASS** |
+| Logout + local session revocation | **FAIL** (live); fake-IdP API **PASS** |
+| Session expiration | **FAIL** (live soak not run) |
+| Disabled user / membership revocation | **FAIL** (live); covered in implementation tests |
+| Cross-organization isolation | **PASS** (existing suite); live staging **NOT RUN** |
+| Logs checked for token leakage | **FAIL** (no staging logs) |
+| Production-insecure auth fails closed | **PASS** |
+| Scientific workflows remain green | **PASS** (pytest + Playwright) |
+| Acceptance evidence without secrets | **PASS** (FAIL recorded honestly) |
 
 ---
 
-## Failures
+## Defects found and fixed during this phase
 
-None in the automated suite after migration-head and lint/type fixes.
+1. **Frontend OIDC gap:** UI sent only DEVELOPMENT Bearer headers; OIDC cookie sessions could not drive AnalysisRun in the browser. Fixed with `AuthProvider` + credentialed fetches when `AUTH_MODE=OIDC`.
+2. **Auth effect cancel loop:** unstable `auth` object identity stalled project loading in Playwright. Fixed with memoized auth + `useAuthLoadKey` effect deps.
+
+---
 
 ## Unresolved limitations
 
-See [docs/known-limitations.md](docs/known-limitations.md). Staging/production require a real IdP configuration. Legacy static service tokens remain code-present but production-refused. Full Playwright OIDC journey with mounted fake IdP webserver is recommended follow-up.
+See [docs/known-limitations.md](docs/known-limitations.md) and [docs/acceptance/oidc-staging/ACCEPTANCE-RESULTS.md](docs/acceptance/oidc-staging/ACCEPTANCE-RESULTS.md).
+
+Operator path to pass: [docs/staging-oidc-runbook.md](docs/staging-oidc-runbook.md).
 
 **Do not commit** unless explicitly instructed.

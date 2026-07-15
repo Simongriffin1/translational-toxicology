@@ -5,13 +5,14 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 import { experimentDefinitionCreateSchema } from "@hss/contracts";
 import { createExperimentDefinition } from "@/lib/api";
-import { DEFAULT_DEV_AUTH, getApiBase } from "@/lib/dev-auth";
+import { getApiBase } from "@/lib/dev-auth";
+import { useAppAuth } from "@/components/AuthProvider";
 
 export default function NewExperimentDefinitionPage() {
   const params = useParams<{ projectId: string }>();
   const projectId = params.projectId;
   const apiBase = getApiBase();
-  const auth = DEFAULT_DEV_AUTH;
+  const auth = useAppAuth();
   const [name, setName] = useState("Liver bulk RNA-seq");
   const [comparator, setComparator] = useState("vehicle");
   const [speciesText, setSpeciesText] = useState("human");

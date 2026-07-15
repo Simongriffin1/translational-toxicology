@@ -19,8 +19,10 @@ Explicit residual risks and deferred capabilities. This is **not** a compliance 
 - Full Temporal / distributed worker orchestration is deferred; MVP uses PostgreSQL jobs + optional inline execute for dev/test.
 - Single-cell analysis is out of scope for this MVP.
 - Live Reactome/HGNC enrichment in REAL_ANALYSIS still uses the scientific package’s current providers (local/fixture pathways where configured).
-- Interactive `AUTH_PROVIDER=static_token` retired; `LEGACY_STATIC_SERVICE_TOKEN_ENABLED` is non-production only and scheduled for removal after staging OIDC soak.
-- OIDC Identity Provider choice is deployment-specific; CI uses an in-repo fake OIDC provider (never production).
+- Interactive `AUTH_PROVIDER=static_token` retired; `LEGACY_STATIC_SERVICE_TOKEN_ENABLED` is non-production only. After staging OIDC soak, prefer removal or narrow non-interactive service auth — see [authentication-architecture.md](authentication-architecture.md).
+- OIDC Identity Provider choice is deployment-specific; CI uses an in-repo fake OIDC provider (never production). Staging acceptance selected **Auth0**; live soak is blocked until HTTPS staging is deployed ([acceptance/oidc-staging/ACCEPTANCE-RESULTS.md](acceptance/oidc-staging/ACCEPTANCE-RESULTS.md)).
+- Live Auth0 signing-key rotation may remain operationally unverified; dual-key rotation remains covered by the fake provider suite.
+- Upstream IdP logout may not terminate all federated sessions; local session revocation is authoritative.
 - Account linking for pre-OIDC users requires invitation acceptance or explicit admin link — no auto-bind on unverified email.
 - Filesystem object storage is refused in production; staging/prod require S3-compatible storage.
 

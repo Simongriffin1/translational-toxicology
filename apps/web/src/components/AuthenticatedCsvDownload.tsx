@@ -1,6 +1,7 @@
 "use client";
 
-import { DEFAULT_DEV_AUTH, getApiBase } from "@/lib/dev-auth";
+import { getApiBase } from "@/lib/dev-auth";
+import { useAppAuth } from "@/components/AuthProvider";
 
 type Props = {
   projectId: string;
@@ -15,16 +16,23 @@ export function AuthenticatedCsvDownload({
   tableName,
   label,
 }: Props) {
+  const auth = useAppAuth();
+
   async function onClick(): Promise<void> {
     const apiBase = getApiBase();
-    const auth = DEFAULT_DEV_AUTH;
+    const headers: Record<string, string> = {
+      "X-Organization-Id": auth.organizationId,
+    };
+    if (auth.mode === "development") {
+      headers.Authorization = `Bearer dev:${auth.email}`;
+    } else if (auth.csrfToken) {
+      headers["X-CSRF-Token"] = auth.csrfToken;
+    }
     const response = await fetch(
       `${apiBase}/projects/${projectId}/runs/${runId}/tables/${tableName}`,
       {
-        headers: {
-          Authorization: `Bearer dev:${auth.email}`,
-          "X-Organization-Id": auth.organizationId,
-        },
+        credentials: auth.mode === "oidc" ? "include" : undefined,
+        headers,
       },
     );
     if (!response.ok) {

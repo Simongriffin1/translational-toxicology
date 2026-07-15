@@ -16,6 +16,7 @@ test("complete result workflow: create run → summary → sections → report",
     .getByTestId("project-link")
     .filter({ hasText: projectName })
     .click();
+  await page.waitForURL(/\/projects\/[0-9a-f-]+$/i, { timeout: 15_000 });
 
   await expect(page.getByRole("heading", { name: projectName })).toBeVisible({
     timeout: 15_000,

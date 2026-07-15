@@ -6,7 +6,8 @@ import { useEffect, useState } from "react";
 import { ProjectShell } from "@/components/ProjectShell";
 import { StatusPanel } from "@/components/StatusPanel";
 import { listExperimentDefinitions, type LoadState } from "@/lib/api";
-import { DEFAULT_DEV_AUTH, getApiBase } from "@/lib/dev-auth";
+import { getApiBase } from "@/lib/dev-auth";
+import { useAppAuth, useAuthLoadKey } from "@/components/AuthProvider";
 
 type ExperimentItem = { id: string; comparator: string | null };
 
@@ -14,12 +15,16 @@ export default function ExperimentsListPage() {
   const params = useParams<{ projectId: string }>();
   const projectId = params.projectId;
   const apiBase = getApiBase();
-  const auth = DEFAULT_DEV_AUTH;
+  const auth = useAppAuth();
+  const authLoadKey = useAuthLoadKey();
   const [state, setState] = useState<LoadState<ExperimentItem[]>>({
     kind: "loading",
   });
 
   useEffect(() => {
+    if (authLoadKey === "loading") {
+      return;
+    }
     let cancelled = false;
     async function load(): Promise<void> {
       setState({ kind: "loading" });
@@ -44,7 +49,7 @@ export default function ExperimentsListPage() {
     return () => {
       cancelled = true;
     };
-  }, [apiBase, auth, projectId]);
+  }, [apiBase, authLoadKey, projectId]);
 
   return (
     <ProjectShell

@@ -6,7 +6,8 @@ import { Suspense, useEffect, useState } from "react";
 import { ScientificTable } from "@/components/ScientificTable";
 import { StatusPanel } from "@/components/StatusPanel";
 import { listAdminAudit, type LoadState } from "@/lib/api";
-import { DEFAULT_DEV_AUTH, getApiBase } from "@/lib/dev-auth";
+import { getApiBase } from "@/lib/dev-auth";
+import { useAppAuth, useAuthLoadKey } from "@/components/AuthProvider";
 
 type AuditRow = {
   created_at: string;
@@ -19,13 +20,17 @@ type AuditRow = {
 
 function AuditInner() {
   const apiBase = getApiBase();
-  const auth = DEFAULT_DEV_AUTH;
+  const auth = useAppAuth();
+  const authLoadKey = useAuthLoadKey();
   const search = useSearchParams();
   const targetType = search.get("target_type") ?? undefined;
   const targetId = search.get("target_id") ?? undefined;
   const [state, setState] = useState<LoadState<AuditRow[]>>({ kind: "loading" });
 
   useEffect(() => {
+    if (authLoadKey === "loading") {
+      return;
+    }
     let cancelled = false;
     async function load(): Promise<void> {
       setState({ kind: "loading" });
@@ -64,7 +69,7 @@ function AuditInner() {
     return () => {
       cancelled = true;
     };
-  }, [apiBase, auth, targetType, targetId]);
+  }, [apiBase, authLoadKey, targetType, targetId]);
 
   return (
     <StatusPanel

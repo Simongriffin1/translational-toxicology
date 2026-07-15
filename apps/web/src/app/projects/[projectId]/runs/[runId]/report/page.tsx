@@ -10,20 +10,25 @@ import {
   getAnalysisRun,
   type LoadState,
 } from "@/lib/api";
-import { DEFAULT_DEV_AUTH, getApiBase } from "@/lib/dev-auth";
+import { getApiBase } from "@/lib/dev-auth";
+import { useAppAuth, useAuthLoadKey } from "@/components/AuthProvider";
 import type { ReportHtmlResponse } from "@hss/contracts";
 
 export default function ReportPage() {
   const params = useParams<{ projectId: string; runId: string }>();
   const { projectId, runId } = params;
   const apiBase = getApiBase();
-  const auth = DEFAULT_DEV_AUTH;
+  const auth = useAppAuth();
+  const authLoadKey = useAuthLoadKey();
   const [state, setState] = useState<LoadState<ReportHtmlResponse>>({
     kind: "loading",
   });
   const [runMode, setRunMode] = useState<string | undefined>(undefined);
 
   useEffect(() => {
+    if (authLoadKey === "loading") {
+      return;
+    }
     let cancelled = false;
     async function load(): Promise<void> {
       setState({ kind: "loading" });
@@ -50,7 +55,7 @@ export default function ReportPage() {
     return () => {
       cancelled = true;
     };
-  }, [apiBase, auth, projectId, runId]);
+  }, [apiBase, authLoadKey, projectId, runId]);
 
   return (
     <ProjectShell

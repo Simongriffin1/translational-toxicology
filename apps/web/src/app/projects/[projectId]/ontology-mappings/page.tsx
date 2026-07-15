@@ -5,7 +5,8 @@ import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { StatusPanel } from "@/components/StatusPanel";
 import { listUnresolvedOntologyMappings, type LoadState } from "@/lib/api";
-import { DEFAULT_DEV_AUTH, getApiBase } from "@/lib/dev-auth";
+import { getApiBase } from "@/lib/dev-auth";
+import { useAppAuth } from "@/components/AuthProvider";
 
 type Item = {
   id: string;
@@ -19,7 +20,7 @@ export default function UnresolvedOntologyPage() {
   const params = useParams<{ projectId: string }>();
   const projectId = params.projectId;
   const apiBase = getApiBase();
-  const auth = DEFAULT_DEV_AUTH;
+  const auth = useAppAuth();
   const [state, setState] = useState<LoadState<Item[]>>({ kind: "loading" });
 
   useEffect(() => {
