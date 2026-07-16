@@ -25,7 +25,23 @@ Production fails closed unless: `AUTH_MODE=OIDC`, strong `SESSION_SECRET`, `SECU
 
 ## Staging acceptance
 
-Staging OIDC soak uses a real IdP (Auth0 selected). CI continues to use the in-repo fake provider. Live results: [acceptance/oidc-staging/ACCEPTANCE-RESULTS.md](acceptance/oidc-staging/ACCEPTANCE-RESULTS.md). Runbook: [staging-oidc-runbook.md](staging-oidc-runbook.md).
+Staging OIDC soak uses a real IdP (Auth0). CI continues to use the in-repo fake provider. Live results: [acceptance/oidc-staging/ACCEPTANCE-RESULTS.md](acceptance/oidc-staging/ACCEPTANCE-RESULTS.md). Runbook: [staging-oidc-runbook.md](staging-oidc-runbook.md).
+
+### Auth0 MCP onboarding (local)
+
+Auth0 MCP `auth0_onboarding` may create a Regular Web Application and write `AUTH0_*` keys into `.env`.
+
+HSS keeps **FastAPI OIDC** (Authorization Code + PKCE + server-side sessions). Do **not** replace that with `@auth0/nextjs-auth0` unless explicitly approved.
+
+| Auth0 / MCP | HSS mapping |
+|-------------|-------------|
+| `AUTH0_DOMAIN` | `OIDC_ISSUER=https://{domain}/` (Settings alias) |
+| `AUTH0_CLIENT_ID` | `OIDC_CLIENT_ID` |
+| `AUTH0_CLIENT_SECRET` | `OIDC_CLIENT_SECRET` (must be set from Auth0 dashboard; `AUTH0_SECRET` is **not** the client secret) |
+| Callback | `http://localhost:8000/auth/oidc/callback` |
+| Logout | `http://localhost:3000/login` |
+
+Local Auth0 soak: `AUTH_MODE=OIDC`, `DEV_AUTH_ENABLED=false`, `CSRF_PROTECTION_READY=true`. Day-to-day CI/dev stays on `AUTH_MODE=DEVELOPMENT`.
 
 ## Legacy static tokens
 

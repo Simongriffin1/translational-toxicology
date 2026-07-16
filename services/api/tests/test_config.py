@@ -72,6 +72,31 @@ def test_production_accepts_oidc_auth(monkeypatch: pytest.MonkeyPatch) -> None:
     assert settings.dev_auth_enabled is False
 
 
+def test_auth0_env_maps_to_oidc(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("APP_ENV", "development")
+    monkeypatch.setenv("AUTH_MODE", "OIDC")
+    monkeypatch.setenv("DEV_AUTH_ENABLED", "false")
+    monkeypatch.setenv("AUTH0_DOMAIN", "dev-example.us.auth0.com")
+    monkeypatch.setenv("AUTH0_CLIENT_ID", "auth0-client-id")
+    monkeypatch.setenv("AUTH0_CLIENT_SECRET", "auth0-client-secret")
+    # Empty strings override values from local .env (env vars beat env_file).
+    monkeypatch.setenv("OIDC_ISSUER", "")
+    monkeypatch.setenv("OIDC_CLIENT_ID", "")
+    monkeypatch.setenv("OIDC_CLIENT_SECRET", "")
+    monkeypatch.setenv("OIDC_REDIRECT_URI", "")
+    monkeypatch.setenv("OIDC_POST_LOGOUT_REDIRECT_URI", "")
+    monkeypatch.setenv("WEB_ORIGIN", "http://localhost:3000")
+    monkeypatch.setenv("SESSION_SECRET", "test-session-secret-at-least-32-chars")
+    monkeypatch.setenv("CSRF_PROTECTION_READY", "true")
+    clear_settings_cache()
+    settings = Settings()
+    assert settings.oidc_issuer == "https://dev-example.us.auth0.com/"
+    assert settings.oidc_client_id == "auth0-client-id"
+    assert settings.oidc_client_secret == "auth0-client-secret"
+    assert settings.oidc_redirect_uri == "http://localhost:8000/auth/oidc/callback"
+    assert settings.oidc_post_logout_redirect_uri == "http://localhost:3000/login"
+
+
 def test_invalid_log_level(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("APP_ENV", "development")
     monkeypatch.setenv("AUTH_MODE", "DEVELOPMENT")

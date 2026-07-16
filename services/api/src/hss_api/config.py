@@ -62,6 +62,10 @@ class Settings(BaseSettings):
     oidc_issuer: str | None = Field(default=None, alias="OIDC_ISSUER")
     oidc_client_id: str | None = Field(default=None, alias="OIDC_CLIENT_ID")
     oidc_client_secret: str | None = Field(default=None, alias="OIDC_CLIENT_SECRET")
+    # Auth0 MCP onboarding writes AUTH0_* keys; map them into OIDC when unset.
+    auth0_domain: str | None = Field(default=None, alias="AUTH0_DOMAIN")
+    auth0_client_id: str | None = Field(default=None, alias="AUTH0_CLIENT_ID")
+    auth0_client_secret: str | None = Field(default=None, alias="AUTH0_CLIENT_SECRET")
     oidc_redirect_uri: str | None = Field(default=None, alias="OIDC_REDIRECT_URI")
     oidc_post_logout_redirect_uri: str | None = Field(
         default=None, alias="OIDC_POST_LOGOUT_REDIRECT_URI"
@@ -189,6 +193,35 @@ class Settings(BaseSettings):
 
     def resolved_legacy_static_tokens_json(self) -> str | None:
         return self.legacy_static_service_tokens or self.auth_static_tokens
+
+    @model_validator(mode="after")
+    def map_auth0_credentials_to_oidc(self) -> Settings:
+        """Map Auth0 MCP onboarding env keys into canonical OIDC settings."""
+        if not self.oidc_issuer and self.auth0_domain:
+            domain = self.auth0_domain.strip().rstrip("/")
+            if domain.startswith("https://") or domain.startswith("http://"):
+                issuer = domain.rstrip("/")
+            else:
+                issuer = f"https://{domain}"
+            object.__setattr__(self, "oidc_issuer", f"{issuer}/")
+        if not self.oidc_client_id and self.auth0_client_id:
+            object.__setattr__(self, "oidc_client_id", self.auth0_client_id.strip())
+        if not self.oidc_client_secret and self.auth0_client_secret:
+            object.__setattr__(self, "oidc_client_secret", self.auth0_client_secret)
+        # Local Auth0 MCP onboarding defaults when issuer is present but URIs omitted.
+        if self.oidc_issuer and not self.oidc_redirect_uri:
+            object.__setattr__(
+                self,
+                "oidc_redirect_uri",
+                "http://localhost:8000/auth/oidc/callback",
+            )
+        if self.oidc_issuer and not self.oidc_post_logout_redirect_uri:
+            object.__setattr__(
+                self,
+                "oidc_post_logout_redirect_uri",
+                f"{self.web_origin.rstrip('/')}/login",
+            )
+        return self
 
     @model_validator(mode="after")
     def map_legacy_auth_provider(self) -> Settings:
